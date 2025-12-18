@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "UWVhPg0o/1I=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\lorie\\FoodOrderingApp\\FoodOrderingApp.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\lorie\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.0\\microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg.sha512",
+    "C:\\Users\\lorie\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\10.0.0\\microsoft.extensions.logging.abstractions.10.0.0.nupkg.sha512",
+    "C:\\Users\\lorie\\.nuget\\packages\\npgsql\\10.0.0\\npgsql.10.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "Id": 1001,
+    "Date": "2025-12-18T17:17:44.8145089+08:00",
+    "Total": 210.00,
+    "Items": "Cheeseburger x1, Large Fries x1",
+    "DetailedItems": [
+      {
+        "Name": "Cheeseburger",
+        "Price": 120.00,
+        "Quantity": 1,
+        "Total": 120.00
+      },
+      {
+        "Name": "Large Fries",
+        "Price": 90.00,
+        "Quantity": 1,
+        "Total": 90.00
+      }
+    ],
+    "Status": "Completed"
+  }
+]
