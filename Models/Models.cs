@@ -6,6 +6,7 @@ namespace FoodOrderingSystem.Models
         public string Name { get; set; }
         public decimal Price { get; set; }
         public string Category { get; set; }
+        public bool IsAvailable { get; set; } = true; // NEW: Track stock status
     }
 
     public class CartItem
@@ -13,6 +14,13 @@ namespace FoodOrderingSystem.Models
         public FoodItem Food { get; set; }
         public int Quantity { get; set; }
         public decimal TotalPrice => Food.Price * Quantity;
+    }
+
+    public class User
+    {
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string Role { get; set; } = "User";
     }
 
     // Helper model for Order History Grid

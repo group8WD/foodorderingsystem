@@ -11,44 +11,146 @@ namespace FoodOrderingSystem.Data
     public class DatabaseService
     {
         private readonly string _ordersFilePath;
+        private readonly string _usersFilePath;
+        private readonly string _menuFilePath; // NEW: Save menu state
         private List<FoodItem> _foodItems;
+        private List<User> _users; 
 
         public DatabaseService()
         {
-            _ordersFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "orders.json");
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            _ordersFilePath = Path.Combine(baseDir, "orders.json");
+            _usersFilePath = Path.Combine(baseDir, "users.json");
+            _menuFilePath = Path.Combine(baseDir, "menu.json");
+            
             InitializeMenu();
+            InitializeUsers(); 
         }
 
         private void InitializeMenu()
         {
-            _foodItems = new List<FoodItem>
+            // Try to load from file first
+            if (File.Exists(_menuFilePath))
             {
-                new FoodItem { Id = 1, Name = "Angus Burger", Price = 180.00m, Category = "Burgers" },
-                new FoodItem { Id = 2, Name = "Cheeseburger", Price = 120.00m, Category = "Burgers" },
-                new FoodItem { Id = 3, Name = "Chicken Sandwich", Price = 150.00m, Category = "Burgers" },
-                new FoodItem { Id = 4, Name = "Large Fries", Price = 90.00m, Category = "Sides" },
-                new FoodItem { Id = 5, Name = "Onion Rings", Price = 85.00m, Category = "Sides" },
-                new FoodItem { Id = 6, Name = "Spaghetti Platter", Price = 220.00m, Category = "Pasta" },
-                new FoodItem { Id = 7, Name = "Chicken Carbonara", Price = 240.00m, Category = "Pasta" },
-                new FoodItem { Id = 8, Name = "Family Bucket", Price = 850.00m, Category = "Chicken" },
-                new FoodItem { Id = 9, Name = "Chicken Solo", Price = 120.00m, Category = "Chicken" },
-                new FoodItem { Id = 10, Name = "Coke 1.5L", Price = 80.00m, Category = "Drinks" },
-                new FoodItem { Id = 11, Name = "Iced Tea", Price = 60.00m, Category = "Drinks" },
-                new FoodItem { Id = 12, Name = "Chocolate Sundae", Price = 55.00m, Category = "Dessert" }
-            };
+                try
+                {
+                    string json = File.ReadAllText(_menuFilePath);
+                    _foodItems = JsonSerializer.Deserialize<List<FoodItem>>(json) ?? new List<FoodItem>();
+                }
+                catch { _foodItems = new List<FoodItem>(); }
+            }
+
+            // If empty (first run), populate defaults
+            if (_foodItems == null || _foodItems.Count == 0)
+            {
+                _foodItems = new List<FoodItem>
+                {
+                    new FoodItem { Id = 1, Name = "Angus Burger", Price = 180.00m, Category = "Burgers", IsAvailable = true },
+                    new FoodItem { Id = 2, Name = "Cheeseburger", Price = 120.00m, Category = "Burgers", IsAvailable = true },
+                    new FoodItem { Id = 3, Name = "Chicken Sandwich", Price = 150.00m, Category = "Burgers", IsAvailable = true },
+                    new FoodItem { Id = 4, Name = "Large Fries", Price = 90.00m, Category = "Sides", IsAvailable = true },
+                    new FoodItem { Id = 5, Name = "Onion Rings", Price = 85.00m, Category = "Sides", IsAvailable = true },
+                    new FoodItem { Id = 6, Name = "Spaghetti Platter", Price = 220.00m, Category = "Pasta", IsAvailable = true },
+                    new FoodItem { Id = 7, Name = "Chicken Carbonara", Price = 240.00m, Category = "Pasta", IsAvailable = true },
+                    new FoodItem { Id = 8, Name = "Family Bucket", Price = 850.00m, Category = "Chicken", IsAvailable = true },
+                    new FoodItem { Id = 9, Name = "Chicken Solo", Price = 120.00m, Category = "Chicken", IsAvailable = true },
+                    new FoodItem { Id = 10, Name = "Coke 1.5L", Price = 80.00m, Category = "Drinks", IsAvailable = true },
+                    new FoodItem { Id = 11, Name = "Iced Tea", Price = 60.00m, Category = "Drinks", IsAvailable = true },
+                    new FoodItem { Id = 12, Name = "Chocolate Sundae", Price = 55.00m, Category = "Dessert", IsAvailable = true }
+                };
+                SaveMenu();
+            }
         }
 
-        // --- Authentication ---
+        private void SaveMenu()
+        {
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            string json = JsonSerializer.Serialize(_foodItems, options);
+            File.WriteAllText(_menuFilePath, json);
+        }
+
+        // NEW: Update Stock
+        public void ToggleProductAvailability(int id)
+        {
+            var item = _foodItems.FirstOrDefault(f => f.Id == id);
+            if (item != null)
+            {
+                item.IsAvailable = !item.IsAvailable;
+                SaveMenu();
+            }
+        }
+
+        private void InitializeUsers()
+        {
+            if (File.Exists(_usersFilePath))
+            {
+                try
+                {
+                    string json = File.ReadAllText(_usersFilePath);
+                    _users = JsonSerializer.Deserialize<List<User>>(json) ?? new List<User>();
+                }
+                catch
+                {
+                    _users = new List<User>();
+                }
+            }
+            else
+            {
+                _users = new List<User>();
+                _users.Add(new User { Username = "admin", Password = "admin123", Role = "Admin" });
+                _users.Add(new User { Username = "user", Password = "user123", Role = "User" });
+                SaveUsers(); 
+            }
+        }
+
+        private void SaveUsers()
+        {
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            string json = JsonSerializer.Serialize(_users, options);
+            File.WriteAllText(_usersFilePath, json);
+        }
+
         public string AuthenticateUser(string username, string password)
         {
-            // Simple mock authentication
-            if (username.ToLower() == "admin" && password == "admin123") return "Admin";
-            if (username.ToLower() == "user" && password == "user123") return "User";
-            
-            // Allow any other non-empty username as a "User" for testing
-            if (!string.IsNullOrWhiteSpace(username) && !string.IsNullOrWhiteSpace(password)) return "User";
+            var user = _users.FirstOrDefault(u => 
+                u.Username.Equals(username, StringComparison.OrdinalIgnoreCase) && 
+                u.Password == password);
 
-            return null;
+            return user?.Role;
+        }
+
+        public bool RegisterUser(string username, string password)
+        {
+            if (_users.Any(u => u.Username.Equals(username, StringComparison.OrdinalIgnoreCase)))
+            {
+                return false; 
+            }
+
+            var newUser = new User 
+            { 
+                Username = username, 
+                Password = password, 
+                Role = "User"
+            };
+
+            _users.Add(newUser);
+            SaveUsers();
+            return true;
+        }
+
+        public List<User> GetUsers()
+        {
+            return _users;
+        }
+
+        public void DeleteUser(string username)
+        {
+            var user = _users.FirstOrDefault(u => u.Username.Equals(username, StringComparison.OrdinalIgnoreCase));
+            if (user != null)
+            {
+                _users.Remove(user);
+                SaveUsers();
+            }
         }
 
         public Task<List<FoodItem>> GetFoodItemsAsync()
@@ -56,7 +158,6 @@ namespace FoodOrderingSystem.Data
             return Task.FromResult(_foodItems);
         }
 
-        // Updated to include customerName
         public async Task<int> PlaceOrderAsync(List<CartItem> cartItems, decimal total, string customerName)
         {
             var orders = await GetOrdersAsync();
@@ -80,7 +181,7 @@ namespace FoodOrderingSystem.Data
                 Total = total,
                 Items = itemsSummary,
                 DetailedItems = detailedItems,
-                Status = "Pending" // Default status
+                Status = "Pending"
             };
 
             orders.Add(newOrder);

@@ -15,8 +15,8 @@ namespace FoodOrderingSystem
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             
-            // Ensure LandingForm is the startup form
-            Application.Run(new LandingForm());
+            // CHANGE: Start with LoginForm instead of LandingForm
+            Application.Run(new LoginForm());
         }
     }
 }

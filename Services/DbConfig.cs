@@ -5,7 +5,7 @@ namespace FoodOrderingSystem
     public static class DbConfig
     {
         // UPDATE YOUR PASSWORD HERE
-        public static string ConnectionString = "Host=localhost;Username=postgres;Password=ljnm;Database=foodordering";
+        public static string ConnectionString = "Host=localhost;Username=postgres;Password=jeypi04.;Database=foodordering";
         
         // Modern "Foodie" Color Scheme 
         public static Color PrimaryColor = Color.FromArgb(255, 87, 34);    // Deep Orange

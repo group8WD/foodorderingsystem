@@ -53,8 +53,8 @@ namespace FoodOrderingSystem.Forms
             this.Controls.Add(lblTitle);
 
             // Username
-            _txtUser = CreateInput("Username", 180);
-            _txtPass = CreateInput("Password", 250, true);
+            _txtUser = CreateInput("Username", 160);
+            _txtPass = CreateInput("Password", 230, true);
 
             // Login Button
             Button btnLogin = new Button
@@ -64,24 +64,31 @@ namespace FoodOrderingSystem.Forms
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 12, FontStyle.Bold),
-                Size = new Size(300, 50),
-                Location = new Point(50, 340),
+                Size = new Size(300, 45),
+                Location = new Point(50, 310),
                 Cursor = Cursors.Hand
             };
             btnLogin.FlatAppearance.BorderSize = 0;
             btnLogin.Click += BtnLogin_Click;
             this.Controls.Add(btnLogin);
 
-            // Hint Label
-            Label lblHint = new Label
+            // Register Label
+            Label lblRegister = new Label
             {
-                Text = "Admin: admin / admin123\nUser: user / user123",
-                ForeColor = Color.Gray,
-                Font = new Font("Segoe UI", 9),
+                Text = "New User? Create Account",
+                ForeColor = Color.DeepSkyBlue,
+                Font = new Font("Segoe UI", 10, FontStyle.Underline),
                 AutoSize = true,
-                Location = new Point(50, 410)
+                Location = new Point(110, 370),
+                Cursor = Cursors.Hand
             };
-            this.Controls.Add(lblHint);
+            lblRegister.Click += (s, e) => {
+                new RegisterForm().Show();
+                this.Hide();
+            };
+            this.Controls.Add(lblRegister);
+
+            // Hint Label REMOVED per request
         }
 
         private TextBox CreateInput(string placeholder, int y, bool isPassword = false)
@@ -113,8 +120,8 @@ namespace FoodOrderingSystem.Forms
 
             if (role != null)
             {
-                MainForm mainForm = new MainForm(role, _txtUser.Text);
-                mainForm.Show();
+                LandingForm landing = new LandingForm(role, _txtUser.Text);
+                landing.Show();
                 this.Hide();
             }
             else

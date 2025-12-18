@@ -185,19 +185,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\lorie\\.nuget\\packages\\": {}
+    "C:\\Users\\Billy Godoy\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\lorie\\FoodOrderingApp\\FoodOrderingApp.csproj",
+      "projectUniqueName": "C:\\Users\\Billy Godoy\\OneDrive\\Documents\\JOHN PAUL D. GODOY\\FoodOrderingSystem\\FoodOrderingApp.csproj",
       "projectName": "FoodOrderingApp",
-      "projectPath": "C:\\Users\\lorie\\FoodOrderingApp\\FoodOrderingApp.csproj",
-      "packagesPath": "C:\\Users\\lorie\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\lorie\\FoodOrderingApp\\obj\\",
+      "projectPath": "C:\\Users\\Billy Godoy\\OneDrive\\Documents\\JOHN PAUL D. GODOY\\FoodOrderingSystem\\FoodOrderingApp.csproj",
+      "packagesPath": "C:\\Users\\Billy Godoy\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Billy Godoy\\OneDrive\\Documents\\JOHN PAUL D. GODOY\\FoodOrderingSystem\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\lorie\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Billy Godoy\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0-windows"

@@ -8,12 +8,24 @@ namespace FoodOrderingSystem.Forms
 {
     public class LandingForm : Form
     {
-        public LandingForm()
+        private string _userRole;
+        private string _username;
+
+        public LandingForm() : this("User", "Guest") { }
+
+        public LandingForm(string role, string username)
         {
-            this.Text = "Welcome - Gourmet Food System";
+            _userRole = role;
+            _username = username;
+
+            this.Text = $"Welcome, {username} - Gourmet Food System";
             this.Size = new Size(900, 600);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.ResizeRedraw = true;
+            
+            // Logic: Closing landing exits the app completely
+            this.FormClosed += (s, e) => Application.Exit();
+            
             InitializeUI();
         }
 
@@ -63,7 +75,7 @@ namespace FoodOrderingSystem.Forms
 
             Label lblSubtitle = new Label
             {
-                Text = "Fresh. Fast. Delicious.",
+                Text = _userRole == "Admin" ? "Administrator Dashboard" : "Fresh. Fast. Delicious.",
                 Font = new Font("Segoe UI Semilight", 18F),
                 ForeColor = DbConfig.DarkColor,
                 AutoSize = false,
@@ -74,19 +86,37 @@ namespace FoodOrderingSystem.Forms
 
             Panel buttonPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(50, 20, 50, 0) };
             
-            ModernButton btnStart = new ModernButton { Text = "Start Order", BackColor = DbConfig.PrimaryColor, Dock = DockStyle.Top, Height = 55 };
-            btnStart.Click += (s, e) => { this.Hide(); new MainForm().ShowDialog(); this.Show(); };
+            string mainBtnText = _userRole == "Admin" ? "Manage Orders" : "Start Order";
+            ModernButton btnStart = new ModernButton { Text = mainBtnText, BackColor = DbConfig.PrimaryColor, Dock = DockStyle.Top, Height = 55 };
+            
+            btnStart.Click += (s, e) => { 
+                this.Hide(); 
+                // Pass credentials to MainForm
+                // When MainForm closes (not logout), it will show Landing again because of ShowDialog logic here
+                new MainForm(_userRole, _username).ShowDialog(); 
+                this.Show(); 
+            };
 
-            ModernButton btnHistory = new ModernButton { Text = "Order History", BackColor = DbConfig.DarkColor, Dock = DockStyle.Top, Height = 55 };
+            ModernButton btnHistory = new ModernButton { Text = "Receipt Viewer", BackColor = DbConfig.DarkColor, Dock = DockStyle.Top, Height = 55 };
             btnHistory.Click += (s, e) => { this.Hide(); new HistoryForm().ShowDialog(); this.Show(); };
 
-            ModernButton btnExit = new ModernButton { Text = "Exit", BackColor = Color.IndianRed, Dock = DockStyle.Top, Height = 55 };
-            btnExit.Click += (s, e) => Application.Exit();
+            ModernButton btnLogout = new ModernButton { Text = "Logout", BackColor = Color.Gray, Dock = DockStyle.Top, Height = 55 };
+            
+            // LOGOUT LOGIC: Go back to Login Form
+            btnLogout.Click += (s, e) => {
+                this.Hide(); // Hide Landing
+                new LoginForm().Show(); // Show Login
+            };
 
-            buttonPanel.Controls.Add(btnExit);
+            buttonPanel.Controls.Add(btnLogout);
             buttonPanel.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 15 });
-            buttonPanel.Controls.Add(btnHistory);
-            buttonPanel.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 15 });
+            
+            if (_userRole == "User")
+            {
+                buttonPanel.Controls.Add(btnHistory);
+                buttonPanel.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 15 });
+            }
+
             buttonPanel.Controls.Add(btnStart);
 
             contentPanel.Controls.Add(buttonPanel);
